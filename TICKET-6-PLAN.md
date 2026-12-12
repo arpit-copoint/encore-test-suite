@@ -81,3 +81,62 @@ per-tier pricing, mocked payment with no external processor):
 - [ ] Severity
 - [ ] Call
 - [ ] Screenshot of the session activity feed (maximized)
+
+## Findings (actual run)
+
+Environment: Samsung Galaxy S23 (Android), `encore-release.apk`,
+package `com.hackathonqa.encore`.
+BrowserStack session: `7a00c2a5ad9e5e4c42f30ab8f034ebbd754b03f0`.
+
+Ran the prompt above against **City Derby Night** (Sports, Metro Sports
+Complex): selected A1-A4 (VIP, $135) + C1-C6 (Standard, $72) = 10 seats,
+$972.00.
+
+**Issue 1 — 10-seat cap is not enforced.** After 10 seats were already
+selected, tapping an 11th seat (C7) still selected it: the summary
+updated to "11 seats selected" / $1044.00, and Continue stayed enabled.
+Expected per the screen's own "Select up to 10 seats." note: the 11th
+tap should be blocked. On its own this would be **Major / Fix it** — a
+real rule violation, but it doesn't crash or block checkout.
+
+**Issue 2 — 10-seat mixed-tier payment never completes.** Proceeding
+with exactly 10 seats (within the stated limit), skipping the discount
+step, to a Payment screen correctly showing all 10 seats and
+Total USD 972.00, then tapping **Pay Now**: the screen stuck on
+"Processing payment" with the button disabled for 2+ minutes (three
+30s waits plus earlier time), never reaching Confirmation. Backing out
+showed the event still at "48 of 48 left" and My Bookings still empty
+("You haven't booked anything yet.") — the booking was silently lost,
+not just slow. A control 1-seat booking (F8, $72) on the same event
+completed normally in well under 30s and reached Confirmation
+`BK-VFADZF`, so the failure is specific to the larger/mixed order, not
+payment in general — points at something in how the 10-seat payload is
+processed/serialized at checkout, not a general outage.
+
+**Combined submission** (the form has one Severity/Call slot for the
+ticket, so the worse defect drives the label; issue 1 is flagged
+separately below for the team):
+
+- **Text:** Two issues found during a 10+ seat exploratory booking. (1)
+  Seat selection accepts an 11th seat past the stated "up to 10 seats"
+  cap — summary updates to "11 seats selected"/$1044.00 with Continue
+  still enabled. (2) More seriously: a legitimate 10-seat mixed-tier
+  booking ($972.00, within the limit) never completes — Pay Now spins
+  indefinitely (2+ min, no timeout/error), no confirmation appears, and
+  no booking is recorded. A 1-seat control booking on the same event
+  completed normally in seconds, so this looks like a bug specific to
+  processing larger multi-seat orders at payment time, not a general
+  payment failure.
+- **Severity:** Blocker (stops the release) — the payment hang means a
+  guest cannot complete a valid, in-spec booking at all, with silent
+  data loss (no booking created).
+- **Call:** Block the release until it's resolved — checkout is the
+  PRD's core user journey; a hard failure on any legitimate max-size
+  booking isn't shippable even with a workaround.
+- **Screenshot:** maximized activity feed from session
+  `7a00c2a5ad9e5e4c42f30ab8f034ebbd754b03f0`.
+
+**Flag for the team:** issue 1 (the 10-seat cap not being enforced) is
+real but distinct from issue 2, and would independently be
+**Major / Fix it** — don't let it get lost under the Blocker label used
+for the combined submission.
