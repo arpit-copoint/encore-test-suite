@@ -4,6 +4,8 @@ Working notes on [`PRD.md`](../PRD.md), organized for test planning. This is
 not a replacement for the PRD — it restates the rules in testable terms and
 flags the parts most likely to trip up an implementation or a test script.
 
+See [TICKET-1-PLAN.md](TICKET-1-PLAN.md) for the plan built on these notes.
+
 ## App shape
 
 - No accounts. One entry action ("Continue as Guest") drops the guest
