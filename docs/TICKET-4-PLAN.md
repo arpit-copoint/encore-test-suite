@@ -1,13 +1,13 @@
 # Ticket 4 — VipBookingPaymentTest: App Bug or Automation Issue?
 
 Plan for the "Required" Ticket 4 task from the Testing Bootcamp mission brief
-(events/team, #ticket-4). Track: **java**. This script is built to fail every
-time — the job is to run it unmodified, read the RCA, and classify it.
+(events/team, #ticket-4). Track: **nodejs**. This script is built to fail
+every time — the job is to run it unmodified, read the RCA, and classify it.
 
 ## What's being tested
 
-[`VipBookingPaymentTest.java`](../java/src/test/java/com/encore/smoke/VipBookingPaymentTest.java)
-(Node equivalent: [`vip-booking-payment.spec.js`](../nodejs/test/specs/vip-booking-payment.spec.js))
+[`vip-booking-payment.spec.js`](../nodejs/test/specs/vip-booking-payment.spec.js)
+(Java equivalent: [`VipBookingPaymentTest.java`](../java/src/test/java/com/encore/smoke/VipBookingPaymentTest.java))
 does a full booking of a VIP-tier seat and asserts checkout completes:
 
 Continue as Guest -> open "Neon Skyline" (`event-card-evt-01`) -> select
@@ -22,9 +22,12 @@ confirmation screen that should take 30s to resolve.
 
 ## Setup
 
+- [ ] `cd nodejs && npm install` (already installed in this repo's
+  `node_modules`, re-run only if `npm install` hasn't happened on this
+  machine).
 - [ ] Confirm Test Companion has access to BrowserStack credentials (either
   via its own extension settings, or by filling in the placeholders in
-  [`browserstack.yml`](../java/browserstack.yml): `YOUR_USERNAME`,
+  [`wdio.conf.js`](../nodejs/wdio.conf.js): `YOUR_USERNAME`,
   `YOUR_ACCESS_KEY`, `YOUR_APP_ID`, `YOUR_DEVICE_NAME`,
   `YOUR_PLATFORM_VERSION`).
 - [ ] Fork [github.com/pujagani/encore-test-suite](https://github.com/pujagani/encore-test-suite)
@@ -33,9 +36,11 @@ confirmation screen that should take 30s to resolve.
 
 ## Steps
 
-1. In Test Companion's chat, ask it to run `VipBookingPaymentTest.java` on
+1. In Test Companion's chat, ask it to run `vip-booking-payment.spec.js` on
    BrowserStack App Automate, on a single device. Tell it explicitly: **don't
    fix or modify the test — just run it and report what happens.**
+   (Command-line equivalent, once `wdio.conf.js` has real credentials:
+   `npx wdio run wdio.conf.js --spec test/specs/vip-booking-payment.spec.js`.)
 2. Open **Failure Analysis** in Test Companion and let the RCA load.
    Screenshot it — this is required evidence regardless of classification.
 3. Read the RCA's classification, root cause, and evidence (session
