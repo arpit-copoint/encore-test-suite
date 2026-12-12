@@ -78,16 +78,18 @@ describe("FIRST20 rejected on a guest's second booking", () => {
     await clickByResourceId("seat-selection-continue-button");
 
     // Enter FIRST20 on booking #2 — this must be rejected.
-    const discountInput = await $(byResourceId("discount-code-input")); // TODO verify
+    const discountInput = await $(byResourceId("discount-input")); // verified on live app
     await discountInput.waitForDisplayed({ timeout: 15000 });
     await discountInput.setValue("FIRST20");
+    await driver.hideKeyboard();
 
+    await clickByResourceId("discount-apply-button");
     await clickByResourceId("discount-continue-button");
 
     // Expect an inline rejection. If the app shows it without leaving this
     // screen, assert it, then continue a second time to proceed without the
     // discount (per PRD: an invalid/ineligible code never blocks checkout).
-    const discountErrorText = await $(byResourceId("discount-error-text")); // TODO verify
+    const discountErrorText = await $(byResourceId("discount-error-text")); // still unverified: no inline error element was observed on the live app
     const rejectionShown = await discountErrorText
       .waitForDisplayed({ timeout: 8000 })
       .then(() => true)
@@ -102,12 +104,19 @@ describe("FIRST20 rejected on a guest's second booking", () => {
     const payButton = await $(byResourceId("payment-pay-button"));
     await payButton.waitForDisplayed({ timeout: 15000 });
 
-    const discountLine = await $(byResourceId("payment-discount-text")); // TODO verify
-    const discountLineText = await discountLine.getText().catch(() => null);
-    console.log(`[first20-second-booking] payment discount line: "${discountLineText}"`);
-    if (discountLineText !== null) {
-      expect(discountLineText).toMatch(/\$0(\.00)?|^$|none/i);
-    }
+    // Verified ids: payment-subtotal, payment-total, and payment-discount-row /
+    // payment-discount-amount (the discount rows only render when a discount applied).
+    const subtotalText = await (await $(byResourceId("payment-subtotal"))).getText();
+    const totalText = await (await $(byResourceId("payment-total"))).getText();
+    const discountRow = await $(byResourceId("payment-discount-row"));
+    const discountApplied = await discountRow.isExisting();
+    const discountText = discountApplied
+      ? await (await $(byResourceId("payment-discount-amount"))).getText()
+      : "(no discount row)";
+    console.log(
+      `[first20-second-booking] payment subtotal="${subtotalText}" discount="${discountText}" total="${totalText}"`
+    );
+    expect(discountApplied).toBe(false);
 
     await payButton.click();
 
